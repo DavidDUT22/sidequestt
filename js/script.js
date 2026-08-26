@@ -6,11 +6,11 @@ const hamburger = document.querySelector('.hamburger');
 const navMenu = document.querySelector('.nav-menu');
 const navBrand = document.querySelector('.nav-brand');
 
-// Add click event to nav-brand
+// Add click event to nav-brand: smooth-scroll if already home, otherwise let the link navigate normally
 navBrand.addEventListener('click', (e) => {
-    e.preventDefault();
     const homeSection = document.getElementById('home');
     if (homeSection) {
+        e.preventDefault();
         gsap.to(window, {
             duration: 0.001,
             scrollTo: {
@@ -39,28 +39,36 @@ document.addEventListener('click', (e) => {
     }
 });
 
-// Smooth scrolling for navigation links
+// Smooth scrolling for navigation links (same-page anchors only; cross-page links like
+// index.html#about or achievements.html navigate normally without interception)
 document.querySelectorAll('.nav-link').forEach(link => {
     const handleClick = (e) => {
+        const targetSection = link.getAttribute('data-section');
+        const targetElement = targetSection ? document.getElementById(targetSection) : null;
+
+        if (!targetElement) {
+            // No matching section on this page (e.g. link points to another page,
+            // or to a section on index.html while we're on achievements.html).
+            // Let the browser navigate normally.
+            hamburger.classList.remove('active');
+            navMenu.classList.remove('active');
+            return;
+        }
+
         e.preventDefault();
-        
+
         // Close mobile menu if open
         hamburger.classList.remove('active');
         navMenu.classList.remove('active');
-        
-        const targetSection = link.getAttribute('data-section');
-        const targetElement = document.getElementById(targetSection);
-        
-        if (targetElement) {
-            gsap.to(window, {
-                duration: 0.001,
-                scrollTo: {
-                    y: targetElement,
-                    offsetY: 100
-                },
-                ease: "power1.inOut"
-            });
-        }
+
+        gsap.to(window, {
+            duration: 0.001,
+            scrollTo: {
+                y: targetElement,
+                offsetY: 100
+            },
+            ease: "power1.inOut"
+        });
     };
 
     link.addEventListener('click', handleClick);
@@ -171,7 +179,7 @@ gsap.from('.terminal-container', {
 });
 
 // Scroll animations
-gsap.utils.toArray('.about-content, .skills-grid, .project-grid, .leaderboard').forEach(section => {
+gsap.utils.toArray('.about-content, .skills-grid, .project-grid, .leaderboard, .achievements-grid, .education-list, .contact-wrapper').forEach(section => {
     gsap.from(section, {
         scrollTrigger: {
             trigger: section,
@@ -215,21 +223,19 @@ projectCards.forEach(card => {
 });
 
 // Make section headers clickable and scroll to their section
-['skills', 'projects', 'ctf'].forEach(sectionId => {
-    const header = document.querySelector(`.${sectionId} h2`);
+['projects', 'achievements', 'education', 'contact'].forEach(sectionId => {
+    const section = document.getElementById(sectionId);
+    const header = section ? section.querySelector('h2') : null;
     if (header) {
         const handleClick = () => {
-            const section = document.getElementById(sectionId);
-            if (section) {
-                gsap.to(window, {
-                    duration: 0.5,
-                    scrollTo: {
-                        y: section,
-                        offsetY: 70
-                    },
-                    ease: "power1.inOut"
-                });
-            }
+            gsap.to(window, {
+                duration: 0.5,
+                scrollTo: {
+                    y: section,
+                    offsetY: 70
+                },
+                ease: "power1.inOut"
+            });
         };
 
         header.addEventListener('click', handleClick);
